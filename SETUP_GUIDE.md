@@ -228,6 +228,8 @@ public/newsletter/newsletter-TEMPLATE.html
 
 The blank spots look like `[HEADLINE]`, `[DATE RANGE]`, `[Para 1 — explanation]`, etc. The script finds these brackets and replaces them with real content.
 
+> **Want to move or rename the file?** You can. Set `NEWSLETTER_OUTPUT_DIR` and/or `NEWSLETTER_TEMPLATE_FILE` env vars to point at the new location. Defaults are `public/newsletter` and `newsletter-TEMPLATE.html` — most operators never need to touch these. The `.env.example` documents both.
+
 ### What to customize
 
 1. **Open the template file** in any text editor.
@@ -256,7 +258,7 @@ If you don't already have Python installed:
 - **Mac/Linux:** Python usually comes pre-installed. Type `python3 --version` in a terminal. If you see `3.10` or higher, you're good.
 - **Windows:** Download Python 3.12+ from [python.org/downloads](https://python.org/downloads). During install, check the box that says "Add Python to PATH".
 
-Then, from inside the `newsletter-cron/` directory:
+Then, from the repo root:
 
 ```bash
 pip install -r requirements.txt
@@ -268,7 +270,7 @@ You'll see a bunch of "Successfully installed..." lines. That's good.
 
 `.env` is where you put all your secrets and config values. It's a plain text file — open any text editor.
 
-In the `newsletter-cron/` directory, there's a file called `.env.example`. Copy it and rename the copy to `.env` (no extension after the dot). Then fill in each line:
+In the repo root, there's a file called `.env.example`. Copy it and rename the copy to `.env` (no extension after the dot). Then fill in each line:
 
 ```
 SUPABASE_URL=https://<your-project>.supabase.co
@@ -294,7 +296,7 @@ NEWSLETTER_BASE_URL=https://<site>/newsletter
 
 ### 7c. Run the Telegram login once
 
-Now you do the one-time "log into Telegram as a user account" dance. From the `newsletter-cron/` directory:
+Now you do the one-time "log into Telegram as a user account" dance. From the repo root:
 
 ```bash
 python scrape_telegram.py auth
@@ -403,11 +405,11 @@ Why Railway? Because it has built-in support for scheduled tasks ("crons") and i
 2. Click **New Project** → **Deploy from GitHub repo** → pick the client's newsletter repo.
 3. Once the service is created, open it. There should be a "Service" or "Application" tile.
 
-### 9b. Point Railway at the right directory
+### 9b. Confirm the root directory
 
-The newsletter-cron scripts aren't at the root of the repo (the repo has the whole site). You need to tell Railway: "the scripts are in this sub-folder."
+The scripts in this template live at the **root** of the repo, so Railway should pick them up automatically without any root-directory override.
 
-- Service → **Settings** → **Source** → **Root Directory** → set to `newsletter-cron`.
+If you forked into a layout where the scripts are in a subfolder (e.g., `newsletter-cron/`), tell Railway where to find them: Service → **Settings** → **Source** → **Root Directory** → set to that subfolder name.
 
 ### 9c. Paste in your env vars
 
@@ -541,7 +543,7 @@ The most common things that go wrong. Skim this list first if something feels of
 | HTML doesn't appear on the live site                               | (1) Confirm `GITHUB_TOKEN` has Contents: Read+Write on the right repo. (2) Confirm `VERCEL_DEPLOY_HOOK_URL` is for the `main` branch.        |
 | Telegram notification fails                                        | (1) The bot must be added to the destination chat. (2) `TELEGRAM_CHAT_ID` must include the `-100` prefix for groups.                          |
 | Claude returns malformed JSON                                      | Rare. Check Railway logs for the actual error. The script strips Markdown fences, but unusual responses occasionally slip through. Usually self-resolves the next week. |
-| Cron didn't fire on Sunday                                         | (1) Check Railway "Root Directory" = `newsletter-cron`. (2) Confirm the cron schedule shows correctly. (3) Look at Railway service logs to see if the run started but errored. |
+| Cron didn't fire on Sunday                                         | (1) Confirm Railway "Root Directory" matches where the scripts actually live (blank for a fresh template, or the subfolder name if you nested them). (2) Confirm the cron schedule shows correctly. (3) Look at Railway service logs to see if the run started but errored. |
 
 ### Re-running a missed week manually
 
@@ -563,7 +565,7 @@ Add `--no-increment` if you want the Railway cron's automatic counter increment 
 
 A condensed list to run through when standing up a new client:
 
-- [ ] Copy the `newsletter-cron/` directory and HTML templates into the client's repo
+- [ ] On the template repo, click **Use this template** → create the new client repo
 - [ ] Create the three Supabase tables (Step 2)
 - [ ] Customize the HTML template with client branding (Step 6)
 - [ ] Customize the Claude system prompt for client voice (Step 8)
@@ -581,7 +583,11 @@ A condensed list to run through when standing up a new client:
 ## What's Where (File Reference)
 
 ```
-newsletter-cron/
+<repo-root>/
+├── README.md                 # Quick start + index of everything
+├── SETUP_GUIDE.md            # This guide
+├── CLIENT_KICKOFF.md         # One-page checklist for standing up a new client
+├── COMMUNITY_CONNECTORS.md   # How to swap Telegram for another platform
 ├── scrape_telegram.py        # The scraper (talks to Telegram, writes to Supabase)
 ├── generate_newsletter.py    # The generator (calls Claude, commits HTML, triggers Vercel)
 ├── run_weekly.py             # Runs both scripts in sequence — what Railway calls every Sunday
@@ -591,8 +597,7 @@ newsletter-cron/
 ├── setup_scraper_schema.sql  # One-time SQL additions (covered in Step 2)
 ├── .env.example              # Template for the local secrets file
 ├── .env                      # Your filled-in secrets (NOT committed to git)
-├── SETUP_GUIDE.md            # This guide
-└── COMMUNITY_CONNECTORS.md   # How to swap Telegram for another platform
+└── .gitignore                # Keeps .env and other local files out of git
 
 public/newsletter/
 ├── index.html                # Listing page — script auto-updates this with each new issue

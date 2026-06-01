@@ -57,7 +57,7 @@ One-page checklist for standing up the automated newsletter for a new client. Fu
 
 ## 5. Test locally (do this BEFORE Railway)
 
-- [ ] `cd newsletter-cron && pip install -r requirements.txt`
+- [ ] From the repo root: `pip install -r requirements.txt`
 - [ ] Copy `.env.example` → `.env`, fill in everything
 - [ ] `python scrape_telegram.py auth` — do the SMS dance, paste session string back into `.env`
 - [ ] `python scrape_telegram.py backfill --start YYYY-MM-DD --end YYYY-MM-DD` for last full Sun→Sat
@@ -70,7 +70,7 @@ One-page checklist for standing up the automated newsletter for a new client. Fu
 ## 6. Deploy (Railway)
 
 - [ ] railway.app → New Project → from GitHub repo
-- [ ] Service → Settings → **Root Directory** = `newsletter-cron`
+- [ ] Service → Settings → **Root Directory** = (leave blank — scripts are at the repo root)
 - [ ] Service → Variables → Raw editor → paste all env vars from `.env` (skip comment lines)
 - [ ] Verify Service shows cron schedule `0 14 * * 0` (adjust for client timezone — SETUP_GUIDE Step 9d has the table)
 - [ ] Deployments → **Run now** for a manual test. If the past week is already done + scraped, generator may abort with "Only X messages found" — that's fine, means the early-exit guard works
